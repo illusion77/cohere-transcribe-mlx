@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cohere-transcribe-mlx"
+version = "0.1.0"
+description = "Fast Cohere Transcribe 2.0 speech recognition on Apple silicon with MLX"
+readme = "README.md"
+license = "MIT AND Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
+requires-python = ">=3.11"
+dependencies = ["mlx>=0.32", "numpy", "tokenizers", "huggingface_hub"]
+
+[project.optional-dependencies]
+timestamps = ["mlx-audio>=0.6.12,<0.7"]
+
+[project.scripts]
+cohere-transcribe-mlx = "cohere_transcribe_mlx:main"
+
+[project.urls]
+Repository = "https://github.com/illusion77/cohere-transcribe-mlx"
+
+[tool.setuptools]
+py-modules = ["cohere_transcribe_mlx"]

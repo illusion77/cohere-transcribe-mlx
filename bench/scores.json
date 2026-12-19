@@ -1,0 +1,535 @@
+{
+ "antirez": {
+  "lsc": {
+   "speed": [
+    47.1,
+    47.0
+   ],
+   "peak_gib": [
+    4.55,
+    4.55
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0
+  },
+  "lso": {
+   "speed": [
+    46.0
+   ],
+   "peak_gib": [
+    4.55
+   ],
+   "error": 2.533,
+   "incomplete_runs": 0
+  },
+  "ted": {
+   "speed": [
+    47.9,
+    47.3
+   ],
+   "peak_gib": [
+    4.68
+   ],
+   "error": 1.948,
+   "incomplete_runs": 0
+  },
+  "zh": {
+   "speed": [
+    47.4,
+    47.9
+   ],
+   "peak_gib": [
+    4.47
+   ],
+   "error": 10.029,
+   "incomplete_runs": 0
+  }
+ },
+ "crisp": {
+  "lsc": {
+   "speed": [
+    51.7,
+    51.2
+   ],
+   "peak_gib": [
+    2.66,
+    2.65
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -9,
+     7
+    ],
+    "files_better": 2,
+    "files_worse": 3,
+    "largest_file": [
+     "1995-1826-0023.wav",
+     -3
+    ]
+   }
+  },
+  "lso": {
+   "speed": [
+    48.4
+   ],
+   "peak_gib": [
+    2.67
+   ],
+   "error": 2.533,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -4,
+     5
+    ],
+    "files_better": 2,
+    "files_worse": 1,
+    "largest_file": [
+     "2033-164915-0013.wav",
+     2
+    ]
+   }
+  },
+  "ted": {
+   "speed": [
+    86.7,
+    99.1
+   ],
+   "peak_gib": [
+    2.84
+   ],
+   "error": 1.948,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -4,
+     5
+    ],
+    "files_better": 2,
+    "files_worse": 1,
+    "largest_file": [
+     "DanBarber.wav",
+     2
+    ]
+   }
+  },
+  "zh": {
+   "speed": [
+    81.1,
+    80.1
+   ],
+   "peak_gib": [
+    2.8
+   ],
+   "error": 10.224,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 23,
+    "ci95": [
+     -22,
+     89
+    ],
+    "files_better": 1,
+    "files_worse": 2,
+    "largest_file": [
+     "fleurs-02.wav",
+     29
+    ]
+   }
+  }
+ },
+ "mlxaudio": {
+  "lsc": {
+   "speed": [
+    39.1,
+    41.2
+   ],
+   "peak_gib": [
+    19.24,
+    19.25
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -11,
+     10
+    ],
+    "files_better": 6,
+    "files_worse": 7,
+    "largest_file": [
+     "4507-16021-0022.wav",
+     2
+    ]
+   }
+  },
+  "lso": {
+   "speed": [
+    38.0
+   ],
+   "peak_gib": [
+    16.72
+   ],
+   "error": 2.543,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 5,
+    "ci95": [
+     -3,
+     14
+    ],
+    "files_better": 5,
+    "files_worse": 8,
+    "largest_file": [
+     "2033-164915-0013.wav",
+     2
+    ]
+   }
+  },
+  "ted": {
+   "speed": [
+    62.2,
+    59.7
+   ],
+   "peak_gib": [
+    8.93
+   ],
+   "error": 1.948,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -3,
+     3
+    ],
+    "files_better": 1,
+    "files_worse": 1,
+    "largest_file": [
+     "EricMead_2009P_EricMead.wav",
+     -1
+    ]
+   }
+  },
+  "zh": {
+   "speed": [
+    63.6,
+    61.5
+   ],
+   "peak_gib": [
+    8.23
+   ],
+   "error": 10.266,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 28,
+    "ci95": [
+     -7,
+     89
+    ],
+    "files_better": 1,
+    "files_worse": 2,
+    "largest_file": [
+     "fleurs-02.wav",
+     29
+    ]
+   }
+  }
+ },
+ "ours": {
+  "lsc": {
+   "speed": [
+    136.5,
+    135.0
+   ],
+   "peak_gib": [
+    6.09,
+    6.15
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -9,
+     9
+    ],
+    "files_better": 5,
+    "files_worse": 6,
+    "largest_file": [
+     "4507-16021-0022.wav",
+     2
+    ]
+   },
+   "vs_mlxaudio_per_10k": 1.7
+  },
+  "lso": {
+   "speed": [
+    129.1
+   ],
+   "peak_gib": [
+    6.0
+   ],
+   "error": 2.537,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 2,
+    "ci95": [
+     -10,
+     14
+    ],
+    "files_better": 9,
+    "files_worse": 9,
+    "largest_file": [
+     "2033-164915-0013.wav",
+     2
+    ]
+   },
+   "vs_mlxaudio_per_10k": 4.4
+  },
+  "ted": {
+   "speed": [
+    166.7,
+    164.5
+   ],
+   "peak_gib": [
+    5.78,
+    5.73
+   ],
+   "error": 1.937,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": -3,
+    "ci95": [
+     -7,
+     1
+    ],
+    "files_better": 4,
+    "files_worse": 1,
+    "largest_file": [
+     "BillGates.wav",
+     -1
+    ]
+   },
+   "vs_mlxaudio_per_10k": 1.9
+  },
+  "zh": {
+   "speed": [
+    156.9,
+    157.6
+   ],
+   "peak_gib": [
+    5.91,
+    5.58
+   ],
+   "error": 10.241,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 25,
+    "ci95": [
+     -9,
+     86
+    ],
+    "files_better": 2,
+    "files_worse": 1,
+    "largest_file": [
+     "fleurs-02.wav",
+     29
+    ]
+   },
+   "vs_mlxaudio_per_10k": 2.5
+  }
+ },
+ "rs": {
+  "lsc": {
+   "speed": [
+    34.4,
+    39.7
+   ],
+   "peak_gib": [
+    9.95,
+    10.12
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "files_better": 0,
+    "files_worse": 0,
+    "largest_file": null
+   }
+  },
+  "lso": {
+   "speed": [
+    38.2
+   ],
+   "peak_gib": [
+    10.01
+   ],
+   "error": 2.531,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": -1,
+    "ci95": [
+     -3,
+     0
+    ],
+    "files_better": 1,
+    "files_worse": 0,
+    "largest_file": [
+     "4198-12259-0003.wav",
+     -1
+    ]
+   }
+  },
+  "ted": {
+   "speed": [
+    91.9,
+    86.6
+   ],
+   "peak_gib": [
+    17.71
+   ],
+   "error": 1.948,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "files_better": 0,
+    "files_worse": 0,
+    "largest_file": null
+   }
+  },
+  "zh": {
+   "speed": [
+    85.5,
+    86.2
+   ],
+   "peak_gib": [
+    13.59
+   ],
+   "error": 10.029,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "files_better": 0,
+    "files_worse": 0,
+    "largest_file": null
+   }
+  }
+ },
+ "tcpp": {
+  "lsc": {
+   "speed": [
+    56.5,
+    57.0
+   ],
+   "peak_gib": [
+    0.47,
+    0.48
+   ],
+   "error": 1.353,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -9,
+     7
+    ],
+    "files_better": 2,
+    "files_worse": 3,
+    "largest_file": [
+     "1995-1826-0023.wav",
+     -3
+    ]
+   }
+  },
+  "lso": {
+   "speed": [
+    42.0
+   ],
+   "peak_gib": [
+    0.48
+   ],
+   "error": 2.533,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -4,
+     5
+    ],
+    "files_better": 2,
+    "files_worse": 1,
+    "largest_file": [
+     "2033-164915-0013.wav",
+     2
+    ]
+   }
+  },
+  "ted": {
+   "speed": [
+    75.1,
+    74.7
+   ],
+   "peak_gib": [
+    0.48
+   ],
+   "error": 1.948,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 0,
+    "ci95": [
+     -4,
+     5
+    ],
+    "files_better": 2,
+    "files_worse": 1,
+    "largest_file": [
+     "DanBarber.wav",
+     2
+    ]
+   }
+  },
+  "zh": {
+   "speed": [
+    73.4,
+    75.1
+   ],
+   "peak_gib": [
+    0.43
+   ],
+   "error": 10.012,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": -2,
+    "ci95": [
+     -6,
+     0
+    ],
+    "files_better": 1,
+    "files_worse": 0,
+    "largest_file": [
+     "fleurs-07.wav",
+     -2
+    ]
+   }
+  }
+ }
+}

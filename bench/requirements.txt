@@ -1,0 +1,11 @@
+mlx==0.32.5
+mlx-audio==0.6.12
+numpy==2.5.5
+tokenizers==0.23.3
+huggingface_hub==2.8.0
+soundfile==0.14.0
+pyarrow==26.0.1
+jiwer==4.0.0
+whisper-normalizer==1.0.1
+fonttools==4.69.1
+brotli==1.2.1
