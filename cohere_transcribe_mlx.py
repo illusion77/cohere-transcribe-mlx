@@ -1,6 +1,6 @@
-"""Cohere Transcribe 2.0 (full model, mlx-community 8-bit weights) on Apple silicon with MLX.
+"""Cohere Transcribe 2.0 (the full model or Nano, mlx-community 8-bit weights) on Apple silicon with MLX.
 
-usage: cohere-transcribe-mlx [--language xx|auto] [--transcript-mode verbatim|clean] [--timestamps] [--model DIR] file...
+usage: cohere-transcribe-mlx [--language xx|auto] [--transcript-mode verbatim|clean] [--timestamps] [--nano] [--model DIR] file...
 Any file ffmpeg reads. One line of text per file; with several files, each is preceded by "== <file>".
 With --timestamps, one "[start - end] word" line per aligned word follows the text (needs mlx-audio).
 
@@ -27,6 +27,8 @@ ENC_GROUP, DEC_BATCH = 16, 64
 AHEAD = 8  # files whose decoding starts ahead of time, so short files keep the batches full
 PREFETCH_CAP, ACTIVE_CAP = 4 << 20, 64 << 20  # bytes of samples buffered ahead: files waiting, the current file
 REPO = "mlx-community/cohere-transcribe-2.0-8bit"
+NANO = "mlx-community/cohere-transcribe-2.0-nano-8bit"  # --nano: the small model (24 + 4 layers against 48 + 8)
+ENC_LAYERS, DEC_LAYERS = 48, 8  # the full model's; main() reads them from the weights' config
 LANGS = ("ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh")
 
 
@@ -414,7 +416,7 @@ def encode(W, feats, lens, capture=()):
 
     x = x.reshape(B * T, D)[flat]
     states = {}
-    for i in range(48):
+    for i in range(ENC_LAYERS):
         p = f"model.encoder.layers.{i}"
         x = x + ff(W, f"{p}.feed_forward1", rms(x, W[f"{p}.norm_feed_forward1.weight"]))
         h = rms(x, W[f"{p}.norm_self_att.weight"])
@@ -445,7 +447,7 @@ def decode(W, prompt, memory, valid, budget):
     P = "model.decoder.layers"
     cross_mask = valid[:, None, None, :]
     cross = []
-    for l in range(8):  # cross-attention keys and values, once, contiguous
+    for l in range(DEC_LAYERS):  # cross-attention keys and values, once, contiguous
         kv = lin(memory, W.q(f"{P}.{l}.encoder_attn.k_proj", f"{P}.{l}.encoder_attn.v_proj"))
         k = rms(kv[..., :1024].reshape(B, T, 8, 128), W[f"{P}.{l}.encoder_attn.k_norm.weight"])
         v = kv[..., 1024:].reshape(B, T, 8, 128)
@@ -454,8 +456,8 @@ def decode(W, prompt, memory, valid, budget):
     # so the write is in place (nothing still reads it) while the next step is queued ahead of the CPU.
     # Each write carries the previous step's keys too, which that buffer has not seen yet.
     cap = 256
-    K = [[mx.zeros((B, 4, cap, 128), mx.bfloat16) for _ in range(2)] for _ in range(8)]
-    V = [[mx.zeros((B, 4, cap, 128), mx.bfloat16) for _ in range(2)] for _ in range(8)]
+    K = [[mx.zeros((B, 4, cap, 128), mx.bfloat16) for _ in range(2)] for _ in range(DEC_LAYERS)]
+    V = [[mx.zeros((B, 4, cap, 128), mx.bfloat16) for _ in range(2)] for _ in range(DEC_LAYERS)]
     last = [None] * 8  # (start, k, v) written by the previous step
     emb = W.q("model.decoder.embed_tokens")
     pos, turn = 0, 0
@@ -466,13 +468,13 @@ def decode(W, prompt, memory, valid, budget):
         if pos + n > cap:
             grow = 256 * ((pos + n - cap + 255) // 256)
             for c in (K, V):
-                for l in range(8):
+                for l in range(DEC_LAYERS):
                     c[l] = [mx.concatenate([b, mx.zeros((B, 4, grow, 128), mx.bfloat16)], axis=2) for b in c[l]]
             cap += grow
         w, s, b, _ = emb
         x = mx.dequantize(w[ids], s[ids], b[ids], group_size=64, bits=8)
         mask = "causal" if n > 1 else None
-        for l in range(8):
+        for l in range(DEC_LAYERS):
             p = f"{P}.{l}"
             h = rms(x, W[f"{p}.input_layernorm.weight"])
             qkv = lin(h, W.q(f"{p}.self_attn.q_proj", f"{p}.self_attn.k_proj", f"{p}.self_attn.v_proj"))
@@ -845,7 +847,8 @@ def main():
     p.add_argument("--language", "-l", default="auto", help=f"{' '.join(LANGS)} or auto (default)")
     p.add_argument("--transcript-mode", default="verbatim", choices=["verbatim", "clean"])
     p.add_argument("--timestamps", "-t", action="store_true", help="word timestamps (needs mlx-audio)")
-    p.add_argument("--model", metavar="DIR", help=f"a local copy of {REPO} (default: the Hugging Face cache)")
+    p.add_argument("--nano", action="store_true", help=f"Cohere Transcribe 2.0 Nano ({NANO}): about twice as fast")
+    p.add_argument("--model", metavar="DIR", help="a local copy of the weights (default: the Hugging Face cache)")
     p.add_argument("files", nargs="+")
     a = p.parse_args()
     if (getattr(sys.stdout, "encoding", "") or "").lower().replace("-", "") == "utf8" and hasattr(sys.stdout, "reconfigure"):
@@ -866,19 +869,23 @@ def main():
         for i in range(min(2, len(a.files))):  # decoding starts before the imports
             if audios[i].exists:
                 audios[i].start(PREFETCH_CAP)
-        global mx, nn, np, TOK, WIN, FB, EPS, THETA, EOS, DITHER
+        global mx, nn, np, TOK, WIN, FB, EPS, THETA, EOS, DITHER, REPO, ENC_LAYERS, DEC_LAYERS
         import json
         import mlx.core as mx
         import mlx.nn as nn
         import numpy as np
         from tokenizers import Tokenizer
 
+        if a.nano:
+            REPO = NANO
         need = ["config.json", "tokenizer.json", "model.safetensors"]
         path = model_dir(need + ["alignment_tokenizer/tokenizer.json"] if a.timestamps else need, a.model)
         cfg = json.load(open(os.path.join(path, "config.json")))
         EPS = cfg["encoder_config"]["rms_norm_eps"]
         THETA = cfg["encoder_config"]["rope_parameters"]["rope_theta"]
         EOS = cfg["eos_token_id"]
+        ENC_LAYERS = cfg["encoder_config"]["num_hidden_layers"]
+        DEC_LAYERS = cfg["decoder_config"]["num_hidden_layers"]
         pc = os.path.join(path, "processor_config.json")
         DITHER = json.load(open(pc)).get("feature_extractor", {}).get("dither", 1e-5) if os.path.exists(pc) else 1e-5
         WIN, FB = frontend_constants()

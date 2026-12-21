@@ -4,5 +4,6 @@
  "crisp": 0.906,
  "rs": 1.415,
  "antirez": 1.343,
- "mlxaudio": 1.001
+ "mlxaudio": 1.001,
+ "nano": 0.275
 }

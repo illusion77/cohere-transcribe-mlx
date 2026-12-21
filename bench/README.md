@@ -1,10 +1,11 @@
 # Benchmarks
 
-Six implementations of Cohere Transcribe 2.0 on one Mac (Apple M3 Max, 40-core GPU, 48 GB, macOS 15.6).
+Six implementations of Cohere Transcribe 2.0 on one Mac (Apple M3 Max, 40-core GPU, 48 GB, macOS 15.6), and this engine running Nano (`run.py nano`, added in v0.2.0 and run the same way; the main README's Nano section).
 
 | Engine | Version | Runtime | Weights |
 |---|---|---|---|
 | cohere-transcribe-mlx | this repo, v0.1.0 | MLX 0.32.5 | [mlx-community 8-bit](https://huggingface.co/mlx-community/cohere-transcribe-2.0-8bit) |
+| cohere-transcribe-mlx `--nano` (Nano) | this repo, v0.2.0 | MLX 0.32.5 | [mlx-community Nano 8-bit](https://huggingface.co/mlx-community/cohere-transcribe-2.0-nano-8bit) |
 | [mlx-audio](https://github.com/Blaizzy/mlx-audio) | 0.6.12 (`1e3eb78`) | MLX 0.32.5 | mlx-community 8-bit |
 | [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) | `fcdf11c` | ggml, Metal | [Q8_0](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) |
 | [CrispASR](https://github.com/CrispStrobe/CrispASR) | `1c8cfaa` | ggml, Metal | [Q8_0](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF) |

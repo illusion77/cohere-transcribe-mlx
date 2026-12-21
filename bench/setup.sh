@@ -24,6 +24,8 @@ snapshot_download("CohereLabs/cohere-transcribe-2.0", revision="e7a14c47621a0b2f
                   local_dir="models/cohere-transcribe-2.0")
 snapshot_download("mlx-community/cohere-transcribe-2.0-8bit", revision="062c60e1cbad7fdb2591235b569fb8ba6b709f8b",
                   local_dir="models/cohere-transcribe-2.0-8bit")
+snapshot_download("mlx-community/cohere-transcribe-2.0-nano-8bit", revision="a672c2ff33b580749bd81473b4526a1a0b021e9f",
+                  local_dir="models/cohere-transcribe-2.0-nano-8bit")
 PY
 for split in test-clean test-other; do
   [ -d data/LibriSpeech/$split ] || curl -sSfL https://www.openslr.org/resources/12/$split.tar.gz | tar xz -C data

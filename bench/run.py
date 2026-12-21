@@ -1,7 +1,8 @@
 """Run one implementation over one test set: one process, the model loaded once, every file of the set in order.
 
 usage: run.py <engine> <set> [tag]
-engine: ours | mlxaudio | tcpp | crisp | antirez | rs      set: ted | zh | lsc | lso
+engine: ours | nano | mlxaudio | tcpp | crisp | antirez | rs      set: ted | zh | lsc | lso
+(nano: this engine with --nano's weights)
 Writes results/<engine>-<set>-<tag>.json: wall time, peak memory footprint, each file's text (score.py scores them).
 """
 import json, os, re, subprocess, sys, time, wave
@@ -15,6 +16,7 @@ files = sorted(os.path.join("sets", name, f) for f in os.listdir(os.path.join(D,
 ENV = dict(os.environ, HF_HUB_OFFLINE="1")  # no engine pays for a Hub check (mlx-audio's load() makes one)
 PY, E, M = os.path.join(D, ".venv", "bin", "python"), os.path.join(D, "engines"), os.path.join(D, "models")
 BF16, Q8 = os.path.join(M, "cohere-transcribe-2.0"), os.path.join(M, "cohere-transcribe-2.0-8bit")
+NANO = os.path.join(M, "cohere-transcribe-2.0-nano-8bit")
 
 MLXAUDIO = r'''
 import json, sys
@@ -40,9 +42,9 @@ def jsonl(out, key):
     return {j[key]: j["text"] for j in rows if key in j and isinstance(j.get("text"), str)}  # skips summary lines
 
 
-if engine == "ours":
-    out, wall, peak = run([PY, "-I", os.path.join(D, "..", "cohere_transcribe_mlx.py"), "--model", Q8, "--language", lang,
-                           "--", *files])
+if engine in ("ours", "nano"):
+    out, wall, peak = run([PY, "-I", os.path.join(D, "..", "cohere_transcribe_mlx.py"), "--model", Q8 if engine == "ours" else NANO,
+                           "--language", lang, "--", *files])
     texts, cur = {}, None
     for line in out.splitlines():
         if line.startswith("== "):

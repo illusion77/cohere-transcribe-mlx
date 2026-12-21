@@ -8,6 +8,8 @@ PY, BF16, Q8 = (os.path.join(D, ".venv", "bin", "python"), os.path.join(M, "cohe
                 os.path.join(M, "cohere-transcribe-2.0-8bit"))
 CMDS = {
     "ours": [PY, "-I", os.path.join(D, "..", "cohere_transcribe_mlx.py"), "--model", Q8, "--language", "en", F],
+    "nano": [PY, "-I", os.path.join(D, "..", "cohere_transcribe_mlx.py"), "--model", os.path.join(M, "cohere-transcribe-2.0-nano-8bit"),
+             "--language", "en", F],
     "tcpp": [f"{E}/transcribe.cpp/build/bin/transcribe-cli", "-m", f"{M}/cohere-transcribe-2.0-Q8_0.gguf", "-l", "en",
              "--timestamps", "none", "-q", F],
     "crisp": [f"{E}/CrispASR/build/bin/crispasr", "-m", f"{M}/cohere-transcribe-2-q8_0.gguf", "-l", "en", "-np", "-nt", "-f", F],
@@ -16,8 +18,11 @@ CMDS = {
     "mlxaudio": [PY, "-I", "-c", "import sys; from mlx_audio.stt import load; "
                  "print(load(sys.argv[1]).generate(sys.argv[2], language='en').text)", Q8, F],
 }
-out = {}
+import sys
+out = json.load(open(os.path.join(D, "latency.json"))) if len(sys.argv) > 1 and os.path.exists(os.path.join(D, "latency.json")) else {}
 for name, cmd in CMDS.items():
+    if len(sys.argv) > 1 and name not in sys.argv[1:]:  # (latency.py nano: only those, the rest kept)
+        continue
     times = []
     for _ in range(4):
         t = time.perf_counter()

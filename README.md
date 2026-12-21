@@ -1,6 +1,6 @@
 # cohere-transcribe-mlx
 
-Local speech recognition with [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) on Apple silicon, in one Python file on [MLX](https://github.com/ml-explore/mlx). On an M3 Max its throughput is 1.7–2.4× that of the fastest other implementation of the model on each of the three speed tests below, with similar error rates.
+Local speech recognition with [Cohere Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) on Apple silicon, in one Python file on [MLX](https://github.com/ml-explore/mlx). On an M3 Max its throughput is 1.7–2.4× that of the fastest other implementation of the model on each of the three speed tests below, with similar error rates. It also runs the smaller [Nano](#nano) model (`--nano`), at 2.8–3.7× that throughput again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
@@ -21,7 +21,7 @@ For word timestamps, install the `timestamps` extra, which adds mlx-audio:
 uv tool install "cohere-transcribe-mlx[timestamps] @ git+https://github.com/illusion77/cohere-transcribe-mlx"
 ```
 
-`pip install` takes the same arguments. The first run downloads the [8-bit weights](https://huggingface.co/mlx-community/cohere-transcribe-2.0-8bit) (2.6 GB) unless they are already in the Hugging Face cache.
+`pip install` takes the same arguments. The first run downloads the [8-bit weights](https://huggingface.co/mlx-community/cohere-transcribe-2.0-8bit) (2.6 GB) unless they are already in the Hugging Face cache; the first with `--nano`, [Nano's](https://huggingface.co/mlx-community/cohere-transcribe-2.0-nano-8bit) (0.6 GB).
 
 ## Usage
 
@@ -29,12 +29,14 @@ uv tool install "cohere-transcribe-mlx[timestamps] @ git+https://github.com/illu
 cohere-transcribe-mlx talk.mp4
 cohere-transcribe-mlx --language zh lecture.m4a
 cohere-transcribe-mlx --language en clips/*.wav
+cohere-transcribe-mlx --nano meeting.mp3
 ```
 
 - `--language`, `-l`: `ar de el en es fr it ja ko nl pl pt vi zh`, or `auto` (default).
 - `--transcript-mode`: `verbatim` (default) or `clean`.
 - `--timestamps`, `-t`: a `[start - end] word` line, in seconds, for each aligned word; words it cannot align are counted on stderr. Needs the `timestamps` extra.
-- `--model DIR`: a local copy of the weights instead of the Hugging Face cache.
+- `--nano`: Cohere Transcribe 2.0 Nano instead of the full model (see [Nano](#nano)).
+- `--model DIR`: a local copy of the weights instead of the Hugging Face cache (the full model's or Nano's).
 
 Input is anything ffmpeg can decode, URLs included. Several files are batched together; each file's text is printed, as one line, once that file is done, preceded by `== <file>` when there are several. A file that cannot be read is reported on stderr and skipped, and the exit status is then 1.
 
@@ -49,11 +51,28 @@ All six have similar error rates. On LibriSpeech this engine scores 1.35% WER on
 
 The computation is mlx-audio's, with the same weights. Batching and the fused kernel change floating-point rounding, so where the model is nearly undecided the chosen word can differ: the two transcripts differ by 1.7–4.4 edits per 10,000 reference words (characters for Mandarin).
 
+## Nano
+
+`--nano` runs [Cohere Transcribe 2.0 Nano](https://huggingface.co/mlx-community/cohere-transcribe-2.0-nano-8bit) (8-bit) on the same engine: a smaller version of the same architecture, with 24 encoder layers 768 wide and 4 decoder layers, against 48 layers 1280 wide and 8. Same Mac, same test sets and method as the benchmarks above:
+
+| | Full model | Nano |
+|---|--:|--:|
+| TED‑LIUM, 2.5 h | 167× | 609× |
+| FLEURS Mandarin, 1 h | 158× | 577× |
+| LibriSpeech test-clean | 136× | 379× |
+| One 20 s clip | 0.48 s | 0.28 s |
+| Peak memory | 5.8 GiB | 4.0 GiB |
+| WER, TED‑LIUM | 1.94% | 2.03% |
+| WER, LibriSpeech test-clean / test-other | 1.35% / 2.54% | 1.58% / 3.27% |
+| CER, FLEURS Mandarin | 10.24% | 10.61% |
+
+On the TED talks the difference in errors is within noise (22 more than the full model in BF16 over the 11 talks, 95% interval −4 to +52); on LibriSpeech Nano makes clearly more (test-clean +122, interval +85 to +158; test-other +387, +324 to +451).
+
 ## How it works
 
 The engine follows mlx-audio's `cohere_asr_v2`: the same features, the same chunking (at most 35 s, cut at the quietest 0.1 s window in the last 5 s) and greedy decoding. One deliberate difference: audio shorter than 10 ms has no encoder frames and returns an empty transcript, where mlx-audio decodes it anyway. What changed is how the work reaches the GPU:
 
-- **Encoder.** Up to 16 chunks per pass, packed so that the 48 conformer layers process only real frames outside attention. `q|k|v` and `gate|up` are one quantized matmul each, the macaron 0.5 is folded into `down_proj` (exact: a power of two), and GLU, depthwise convolution, batch norm and SiLU run as one Metal kernel.
+- **Encoder.** Up to 16 chunks per pass, packed so that the conformer layers (48; 24 in Nano) process only real frames outside attention. `q|k|v` and `gate|up` are one quantized matmul each, the macaron 0.5 is folded into `down_proj` (exact: a power of two), and GLU, depthwise convolution, batch norm and SiLU run as one Metal kernel.
 - **Decoder.** Up to 64 chunks decode as one batch. Cross-attention keys and values are computed once and stored contiguously, the next step is queued before the current one is read back, and each layer alternates between two self-attention caches so that cache writes stay in place.
 - **Files.** ffmpeg decodes up to eight files ahead, each into a bounded buffer. Chunks of consecutive files share encoder passes and decoder batches, so a folder of short clips is batched like one long recording. MLX's buffer cache is released after every batch, which keeps the 2.5 h TED-LIUM run under 6 GiB.
 - **Timestamps.** mlx-audio's aligner. Its `ctc_forced_align` dynamic program, used across chunk boundaries and to refine word edges, runs in C (the same float64 operations, so the same path), compiled on first use when the Xcode command line tools are present; otherwise the Python version runs. With `--timestamps`, files are processed one at a time.

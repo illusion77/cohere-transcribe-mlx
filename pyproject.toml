@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cohere-transcribe-mlx"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fast Cohere Transcribe 2.0 speech recognition on Apple silicon with MLX"
 readme = "README.md"
 license = "MIT AND Apache-2.0"

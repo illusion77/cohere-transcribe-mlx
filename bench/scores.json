@@ -241,6 +241,106 @@
    }
   }
  },
+ "nano": {
+  "lsc": {
+   "speed": [
+    379.1,
+    343.2
+   ],
+   "peak_gib": [
+    3.69,
+    3.54
+   ],
+   "error": 1.584,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 122,
+    "ci95": [
+     85,
+     158
+    ],
+    "files_better": 54,
+    "files_worse": 151,
+    "largest_file": [
+     "121-123859-0002.wav",
+     4
+    ]
+   }
+  },
+  "lso": {
+   "speed": [
+    310.8
+   ],
+   "peak_gib": [
+    3.66
+   ],
+   "error": 3.268,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 387,
+    "ci95": [
+     324,
+     451
+    ],
+    "files_better": 87,
+    "files_worse": 350,
+    "largest_file": [
+     "1998-29455-0008.wav",
+     6
+    ]
+   }
+  },
+  "ted": {
+   "speed": [
+    608.8,
+    584.9
+   ],
+   "peak_gib": [
+    3.96,
+    3.96
+   ],
+   "error": 2.031,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 22,
+    "ci95": [
+     -4,
+     52
+    ],
+    "files_better": 3,
+    "files_worse": 5,
+    "largest_file": [
+     "MichaelSpecter.wav",
+     10
+    ]
+   }
+  },
+  "zh": {
+   "speed": [
+    577.1,
+    530.3
+   ],
+   "peak_gib": [
+    3.86,
+    3.86
+   ],
+   "error": 10.614,
+   "incomplete_runs": 0,
+   "vs_bf16": {
+    "net_errors": 69,
+    "ci95": [
+     -155,
+     260
+    ],
+    "files_better": 4,
+    "files_worse": 7,
+    "largest_file": [
+     "fleurs-10.wav",
+     -63
+    ]
+   }
+  }
+ },
  "ours": {
   "lsc": {
    "speed": [
